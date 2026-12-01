@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="appfiles.json">
+  <path d="M22.5 9 H41.5 L51 18.5 V50 A5 5 0 0 1 46 55 H18 A5 5 0 0 1 13 50 V18.5 Z" fill="none" stroke="#1F1E1C" stroke-width="3.6" stroke-linejoin="round"/>
+  <circle cx="32" cy="19.5" r="3.2" fill="none" stroke="#1F1E1C" stroke-width="3"/>
+  <rect x="21" y="30" width="22" height="4.4" rx="2.2" fill="#C84B31"/>
+  <rect x="21" y="38.4" width="17" height="3.8" rx="1.9" fill="#1F1E1C" opacity="0.54"/>
+  <rect x="21" y="46.2" width="11" height="3.4" rx="1.7" fill="#1F1E1C" opacity="0.28"/>
+</svg>

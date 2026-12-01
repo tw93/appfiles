@@ -1,4 +1,9 @@
 <div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/logo.svg">
+    <img src="assets/logo.svg" alt="appfiles.json" width="56" height="56">
+  </picture>
   <h1>appfiles.json</h1>
   <p><b>An open spec for the files an app leaves on your machine, and what each one is.</b></p>
   <p>English · <a href="README_CN.md">中文</a></p>
