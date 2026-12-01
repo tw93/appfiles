@@ -232,9 +232,10 @@ test('ignores unknown fields', () => {
 
 const repoFile = (name) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const EXAMPLES = readdirSync(new URL('./examples/', import.meta.url), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const READMES = ['README.md', 'README_CN.md', 'README_TW.md', 'README_JA.md', 'README_KR.md', 'README_DE.md', 'README_FR.md'];
 
-test('the examples in the spec and both READMEs are valid', () => {
-  for (const name of ['SPEC.md', 'README.md', 'README_CN.md']) {
+test('the examples in the spec and all READMEs are valid', () => {
+  for (const name of ['SPEC.md', ...READMES]) {
     const example = /```json\n([\s\S]*?)```/.exec(repoFile(name))[1];
     assert.deepEqual(validate(JSON.parse(example)), { errors: [], warnings: [] }, name);
   }
@@ -355,8 +356,12 @@ test('the command line checks the file when run through a symlink, as npx does',
 });
 
 test('relative links in the docs point at files in the repository', () => {
-  for (const name of ['README.md', 'README_CN.md', 'SPEC.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'appfiles.md']) {
-    for (const [, target] of repoFile(name).matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) {
+  for (const name of [...READMES, 'SPEC.md', 'CHANGELOG.md', 'CONTRIBUTING.md', 'appfiles.md']) {
+    const text = repoFile(name);
+    for (const [, target] of text.matchAll(/\]\((?!https?:|#)([^)#]+)[^)]*\)/g)) {
+      assert.ok(existsSync(new URL(`./${target}`, import.meta.url)), `${name} links to ${target}`);
+    }
+    for (const [, target] of text.matchAll(/\b(?:href|src)="(?!https?:|#|mailto:)([^"#]+)[^"]*"/g)) {
       assert.ok(existsSync(new URL(`./${target}`, import.meta.url)), `${name} links to ${target}`);
     }
   }

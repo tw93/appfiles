@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> · <a href="README_CN.md">中文</a> · <a href="README_TW.md">繁體</a> · <a href="README_JA.md">日本語</a> · <a href="README_KR.md">한국어</a> · <a href="README_DE.md">Deutsch</a> · <a href="README_FR.md">Français</a></p>
+
 <div align="center">
   <h1>
     <picture>
@@ -9,7 +11,6 @@
     appfiles.json
   </h1>
   <p><b>An open spec for the files an app leaves on your machine, and what each one is.</b></p>
-  <p>English · <a href="README_CN.md">中文</a></p>
   <p>
     <a href="SPEC.md">Specification</a> ·
     <a href="appfiles.md">Agent steps</a> ·

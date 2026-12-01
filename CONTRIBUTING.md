@@ -14,7 +14,7 @@ Added the file to your app? Open an issue or PR and it goes in the table in the 
 - `tests/vectors.json`, one case that fails without the change and, for a new refusal, one close neighbour that stays valid
 - `appfiles.md`, when an author has to do something differently
 - `CHANGELOG.md`, what changed and why
-- `README.md` and `README_CN.md`, when what they say changes
+- `README.md` and its translations (`README_*.md`), when what they say changes
 
 A change to the path rules also has to be run against every path in Homebrew's `zap` lists, which are in the `artifacts` of [its cask API](https://formulae.brew.sh/api/cask.json), and the pull request says how many are newly refused and why. A rule that looked right on its own nearly refused 934 real third-party files.
 

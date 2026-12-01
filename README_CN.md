@@ -1,3 +1,5 @@
+<p align="right"><a href="README.md">English</a> · <b>中文</b> · <a href="README_TW.md">繁體</a> · <a href="README_JA.md">日本語</a> · <a href="README_KR.md">한국어</a> · <a href="README_DE.md">Deutsch</a> · <a href="README_FR.md">Français</a></p>
+
 <div align="center">
   <h1>
     <picture>
@@ -9,7 +11,6 @@
     appfiles.json
   </h1>
   <p><b>让 App 自己写清在电脑上留了哪些文件、各自是什么的开放规范</b></p>
-  <p><a href="README.md">English</a> · 中文</p>
   <p>
     <a href="SPEC.md">规范正文</a> ·
     <a href="appfiles.md">Agent 步骤</a> ·
