@@ -1,10 +1,13 @@
 <div align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/logo.svg">
-    <img src="assets/logo.svg" alt="appfiles.json" width="56" height="56">
-  </picture>
-  <h1>appfiles.json</h1>
+  <h1>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+      <source media="(prefers-color-scheme: light)" srcset="assets/logo.svg">
+      <img src="assets/logo.svg" alt="appfiles.json" width="84">
+    </picture>
+    <br/>
+    appfiles.json
+  </h1>
   <p><b>让 App 自己写清在电脑上留了哪些文件、各自是什么的开放规范</b></p>
   <p><a href="README.md">English</a> · 中文</p>
   <p>
