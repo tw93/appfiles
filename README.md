@@ -20,23 +20,24 @@
 
 <br/>
 
-```text
-$ npx github:tw93/appfiles /Applications/Mole.app
-Mole  com.tw93.MoleApp  identity matches
-  data       ~/Library/Application Support/com.tw93.MoleApp  (present)
-  state      ~/Library/Application Support/Mole  (present)
-  cache      ~/Library/Caches/com.tw93.MoleApp  (present)
-  cache      ~/Library/HTTPStorages/com.tw93.MoleApp  (present)
-  cache      ~/Library/HTTPStorages/com.tw93.MoleApp.binarycookies  (present)
-  log        ~/Library/Logs/mole  (present, shared with mole)  shared, keep while installed
-  config     ~/Library/Preferences/com.tw93.MoleApp.plist  (present)
-  state      ~/Library/Saved Application State/com.tw93.MoleApp.savedState  (absent)
-  config     ~/.config/mole  (present, shared with mole)  shared, keep while installed
-  component  /Library/PrivilegedHelperTools/com.tw93.MoleApp.systemhelper  (present)
-  component  /Library/LaunchDaemons/com.tw93.MoleApp.systemhelper.plist  (present)
-  component  /Library/Mole  (present)
-  launchd    com.tw93.MoleApp.systemhelper
-  login-item com.tw93.MoleApp
+```jsonc
+// Notes.app/Contents/Resources/appfiles.json
+{
+  "spec": 0,
+  "name": "Notes",
+  "macos": {
+    "id": "com.notes.app",
+    "paths": [
+      { "kind": "user",      "path": "~/Documents/Notes" },
+      { "kind": "component", "path": "~/Library/LaunchAgents/com.notes.app.plist" },
+      { "kind": "data",      "path": "~/Library/Application Support/Notes" },
+      { "kind": "config",    "path": "~/Library/Preferences/com.notes.app.plist" },
+      { "kind": "state",     "path": "~/Library/Saved Application State/com.notes.app.savedState" },
+      { "kind": "log",       "path": "~/Library/Logs/Notes" },
+      { "kind": "cache",     "path": "~/Library/Caches/com.notes.app" }
+    ]
+  }
+}
 ```
 
 ## Why

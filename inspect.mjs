@@ -13,6 +13,19 @@ const SUPPORTED_SPEC = 0;
 const PLUTIL = '/usr/bin/plutil';
 const PLATFORMS = ['macos', 'windows', 'linux'];
 const HERE = { darwin: 'macos', win32: 'windows', linux: 'linux' }[process.platform];
+const USE_COLOR = Boolean(process.stdout.isTTY || process.env.FORCE_COLOR) && !process.env.NO_COLOR;
+const paint = (code, text) => (USE_COLOR && text ? `\x1b[${code}m${text}\x1b[0m` : text);
+const KIND_COLOR = {
+  user: '36',
+  component: '35',
+  data: '33',
+  config: '34',
+  state: '2',
+  log: '2',
+  cache: '2',
+  rejected: '31',
+};
+const MAX_ALIGN_WIDTH = 72;
 
 const isSection = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 // A hostile value can be nested too deep to stringify, so only text is shown as itself.
@@ -236,10 +249,20 @@ export function runInspect(given) {
   }
 
   let rejected = named.length - present.length;
-  const show = (left, middle, right = '', note = '') => console.log(`  ${left.padEnd(10)} ${printable(middle)}${right ? `  (${printable(right)})` : ''}${note ? `  ${note}` : ''}`);
-  const reject = (what, why) => {
-    rejected += 1;
-    show('rejected', what, why);
+  const colorLabel = (label) => {
+    const padded = label.padEnd(10);
+    return KIND_COLOR[label] ? paint(KIND_COLOR[label], padded) : paint('36', padded);
+  };
+  const renderRows = (rows) => {
+    const alignWidth = rows.reduce((max, row) => {
+      const len = row.middle.length;
+      return len <= MAX_ALIGN_WIDTH && len > max ? len : max;
+    }, 0);
+    for (const row of rows) {
+      const middle = row.details.length > 0 && row.middle.length <= MAX_ALIGN_WIDTH ? row.middle.padEnd(alignWidth) : row.middle;
+      const tail = row.details.length > 0 ? `  ${row.details.join(paint('2', ' · '))}` : '';
+      console.log(`  ${colorLabel(row.left)}  ${middle}${tail}`);
+    }
   };
 
   for (const platform of present) {
@@ -251,46 +274,68 @@ export function runInspect(given) {
       continue;
     }
     const where = platform === HERE ? '' : `  ${platform}, not this machine`;
-    console.log(`${printable(document.name)}  ${printable(shownId(section.id))}  ${identity}${where}`);
+    const idBadge = identity === 'identity matches' ? paint('32', `✓ ${identity}`) : paint('33', identity);
+    console.log(`${paint('1', printable(document.name))}  ${paint('2', printable(shownId(section.id)))}  ${idBadge}${paint('2', where)}`);
 
+    const pathRows = [];
     const seen = new Set();
     for (const entry of section.paths) {
       const errors = entryErrors(platform, 'paths', entry, section.id);
-      const shown = brief(entry?.path ?? entry);
+      const shown = printable(brief(entry?.path ?? entry));
       if (errors.length > 0) {
-        reject(shown, reason(errors[0]));
+        rejected += 1;
+        pathRows.push({ left: 'rejected', middle: shown, details: [paint('31', reason(errors[0]))] });
         continue;
       }
       const key = canonical(platform, entry.path);
       if (seen.has(key)) {
-        reject(shown, 'listed twice');
+        rejected += 1;
+        pathRows.push({ left: 'rejected', middle: shown, details: [paint('31', 'listed twice')] });
         continue;
       }
       seen.add(key);
-      const shared = entry.shared_with ? `shared with ${entry.shared_with.join(', ')}` : '';
+      const sharedText = entry.shared_with ? `shared with ${entry.shared_with.join(', ')}` : '';
       const matchedId = cliMeta?.formula || (Array.isArray(section.id) ? section.id[0] : section.id);
-      let note = '';
+      const status = presence(platform, entry.path);
+      const details = [];
+      if (status) details.push(status === 'present' ? paint('32', status) : paint('2', status));
+      if (entry.legacy) details.push(paint('2', 'legacy'));
       if (checkTiedPlatform === platform) {
-        if (entry.kind === 'user') note = 'user data, leave unselected';
-        else if (entry.shared_with) note = 'shared, keep while installed';
-        else if (!tiedToApp(platform, entry.path, matchedId, packageNames)) note = 'not tied to the app, leave unselected';
+        if (entry.kind === 'user') details.push(paint('36', 'user data, unselected'));
+        else if (entry.shared_with) details.push(paint('33', `${sharedText}, keep`));
+        else if (!tiedToApp(platform, entry.path, matchedId, packageNames)) details.push(paint('33', 'not tied to the app'));
+      } else if (sharedText) {
+        details.push(paint('2', sharedText));
       }
-      show(entry.kind, entry.path, [presence(platform, entry.path), entry.legacy ? 'legacy' : '', shared].filter(Boolean).join(', '), note);
+      pathRows.push({ left: entry.kind, middle: printable(entry.path), details });
     }
+
+    const regRows = [];
     const seenRegs = new Set();
     for (const entry of Array.isArray(section.registrations) ? section.registrations : []) {
       const errors = entryErrors(platform, 'registrations', entry);
       if (errors.length > 0) {
-        reject(brief(entry?.id ?? entry), reason(errors[0]));
+        rejected += 1;
+        regRows.push({ left: 'rejected', middle: printable(brief(entry?.id ?? entry)), details: [paint('31', reason(errors[0]))] });
         continue;
       }
       const key = canonicalRegistration(entry.type, entry.id);
       if (seenRegs.has(key)) {
-        reject(brief(entry.id), 'listed twice');
+        rejected += 1;
+        regRows.push({ left: 'rejected', middle: printable(brief(entry.id)), details: [paint('31', 'listed twice')] });
         continue;
       }
       seenRegs.add(key);
-      show(entry.type, entry.id);
+      regRows.push({ left: entry.type, middle: printable(entry.id), details: [] });
+    }
+
+    if (pathRows.length > 0) {
+      console.log('');
+      renderRows(pathRows);
+    }
+    if (regRows.length > 0) {
+      console.log('');
+      renderRows(regRows);
     }
   }
   if (rejected > 0) {

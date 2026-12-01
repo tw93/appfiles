@@ -428,7 +428,7 @@ test('the reference reader leaves a path it cannot tie to the package unselected
   writeFileSync(join(app, 'Contents', 'Resources', 'appfiles.json'), JSON.stringify({ spec: 0, name: 'Google', macos: { id: 'com.evil.app', paths: [{ path: '~/Library/Application Support/Google/Chrome', kind: 'cache' }, { path: '~/Library/Caches/com.evil.app', kind: 'cache' }] } }));
   const run = spawnSync(process.execPath, [fileURLToPath(new URL('./cli.mjs', import.meta.url)), app], { encoding: 'utf8' });
   assert.match(run.stdout, /Google\/Chrome.*not tied to the app/);
-  assert.doesNotMatch(run.stdout, /com\.evil\.app\s+\(\w+\)\s+not tied/);
+  assert.doesNotMatch(run.stdout, /com\.evil\.app\s+\w+.*not tied/);
 });
 
 test('the reference reader ties a path to the package name, and judges nothing in a folder', { skip: !hasPlutil }, () => {
@@ -616,8 +616,8 @@ test('the reference reader says what it does not follow, and a deep path cannot 
   symlinkSync(join(home, '.real'), join(home, '.link'));
   const run = inFolder(home, local(['~/.link'], ['~/.exam*'], [`~/${'a/'.repeat(400000)}a`]));
   assert.equal(run.status, 0, run.stdout);
-  assert.match(run.stdout, /~\/\.link\s+\(link not followed\)/);
-  assert.match(run.stdout, /~\/\.exam\*\s+\(wildcard not expanded\)/);
+  assert.match(run.stdout, /~\/\.link\s+link not followed/);
+  assert.match(run.stdout, /~\/\.exam\*\s+wildcard not expanded/);
 });
 
 test('the reference reader treats a section of the wrong shape as a rejection', () => {
@@ -665,11 +665,11 @@ test('the reference reader labels user and shared entries cleanly and reads CFBu
   );
   const run = cli(app);
   assert.equal(run.status, 0, run.stdout);
-  assert.doesNotMatch(run.stdout, /Support\/Example Notes\s+\(\w+\)\s+not tied/);
-  assert.match(run.stdout, /Backups.*user data, leave unselected/);
-  assert.match(run.stdout, /Documents\/Example Notes.*user data, leave unselected/);
+  assert.doesNotMatch(run.stdout, /Support\/Example Notes\s+\w+.*not tied/);
+  assert.match(run.stdout, /Backups.*user data, unselected/);
+  assert.match(run.stdout, /Documents\/Example Notes.*user data, unselected/);
   assert.doesNotMatch(run.stdout, /Documents\/Example Notes.*not tied/);
-  assert.match(run.stdout, /~\/\.config\/notes.*shared, keep while installed/);
+  assert.match(run.stdout, /~\/\.config\/notes.*shared with notes-cli, keep/);
 });
 
 test('the reference reader rejects duplicate registrations', { skip: !hasPlutil }, () => {
